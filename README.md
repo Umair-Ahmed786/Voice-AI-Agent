@@ -6,6 +6,20 @@ A voice-based AI agent that registers new patients over a phone call, persists t
 - **API base URL:** https://voice-ai-agent-sand-omega.vercel.app
 - **Phone number:** _(add once provisioned)_
 
+## Phone Number Provisioning — Known Blocker
+Vapi returned "phone number provisioning is not available for this organization" 
+when attempting to provision a US number, despite completing account setup. 
+Given the assessment's time constraint, this was not resolved within the window.
+
+**What was tried:** Vapi's native free-number provisioning (Settings → Phone Numbers).
+**Workaround provided:** The full voice agent, tool integration, and conversation flow 
+were fully built and tested via Vapi's dashboard web-call feature, confirming the 
+entire pipeline (LLM ↔ tool ↔ database) works end-to-end. See test results below / 
+in PROMPT.md. A real phone number can be attached to the existing assistant in under 
+2 minutes once provisioning is resolved (e.g., via Twilio import).
+
+
+
 ## Architecture
 
 ```
