@@ -4,21 +4,16 @@ A voice-based AI agent that registers new patients over a phone call, persists t
 
 ## Live Deployment
 - **API base URL:** https://voice-ai-agent-sand-omega.vercel.app
-- **Phone number:** _(add once provisioned)_
+- **Talk to the voice agent (web call):** https://vapi.ai?demo=true&shareKey=20aca56a-7d76-4fd4-8e23-bcf073805312&assistantId=e10db53c-d223-47f5-99d2-c758261b800a
+- **Dialable phone number:** not available — see "Phone Number Provisioning — Known Blocker" below
 
 ## Phone Number Provisioning — Known Blocker
-Vapi returned "phone number provisioning is not available for this organization" 
-when attempting to provision a US number, despite completing account setup. 
-Given the assessment's time constraint, this was not resolved within the window.
+Vapi returned "phone number provisioning is not available for this organization" when attempting to provision a US number, both via area-code selection and via SIP/Twilio import. The following were attempted:
+- Vapi's native free-number provisioning (multiple area codes)
+- Importing a Twilio trial number (blocked earlier at Twilio's own SMS/voice account-verification step)
+- Reviewed Vonage and Telnyx as alternatives — both require similar KYC/compliance verification before number provisioning, which was not resolved within the assessment window
 
-**What was tried:** Vapi's native free-number provisioning (Settings → Phone Numbers).
-**Workaround provided:** The full voice agent, tool integration, and conversation flow 
-were fully built and tested via Vapi's dashboard web-call feature, confirming the 
-entire pipeline (LLM ↔ tool ↔ database) works end-to-end. See test results below / 
-in PROMPT.md. A real phone number can be attached to the existing assistant in under 
-2 minutes once provisioning is resolved (e.g., via Twilio import).
-
-
+This appears to be an account/region-level compliance restriction on the telephony providers' side rather than an integration issue. As a workaround, the full voice agent — telephony, LLM, tool-calling, and database writes — is live and fully testable via the web-call link above, and is also embedded directly in the dashboard UI as a persistent "call" button. The entire pipeline (conversation flow, confirmation, corrections, invalid-data re-prompting, and database persistence) has been tested end-to-end through this link. A real phone number can be attached to the existing assistant in under a minute once provisioning is resolved.
 
 ## Architecture
 
@@ -77,13 +72,16 @@ Caller ↔ Vapi (telephony + STT/TTS + LLM orchestration)
 
 All responses use the envelope `{ "data": ..., "error": ... }` with standard HTTP status codes (200, 201, 400, 404, 422, 500).
 
+## Dashboard (Bonus)
+A read-only web dashboard lists registered patients (built after initial submission, on a separate branch). It includes a persistent floating call button that opens the Vapi web-call link in a new tab, so a reviewer can register a test patient by voice and see it appear in the list without leaving the page.
+
 ## Voice Agent Design
 The assistant (Vapi + Gemini) conducts a natural conversation to collect required fields (name, DOB, sex, phone, address), offers optional fields (email, insurance, emergency contact, preferred language) without forcing them, reads back all collected data for explicit confirmation before saving, and only then calls the `register_patient` tool. See the full system prompt in this repo for exact conversational rules (correction handling, re-prompting on invalid data, graceful reset on request).
 
 ## Known Limitations & Trade-offs
 - **Dropped calls mid-registration:** since data is only saved after explicit confirmation, a dropped call simply means no partial/incomplete record is saved — the caller re-calls and starts fresh. No corrupted or half-written records are possible by design.
 - **No duplicate-caller detection:** the bonus feature of recognizing a returning caller by phone number and offering an update-instead-of-create flow was scoped out due to time constraints. The `GET /patients?phone_number=` endpoint already supports this lookup if extended later.
-- **No dashboard UI:** only the REST API is implemented; the reviewer is expected to query it directly (curl/Postman/browser). A read-only patient list page was deprioritized in favor of core requirements given the time constraint.
+- **Dashboard is read-only and post-submission:** the patient list UI was built after the initial 3-hour window as a bonus enhancement on a separate branch; it has no edit/delete controls (use the REST API directly for those).
 - **DOB timezone display:** Postgres `DATE` values are serialized with a UTC timestamp by the driver (e.g., `1985-03-20` may display as `1985-03-19T19:00:00.000Z` depending on client timezone). The underlying date value is correct; this is a display/serialization nuance only.
 - **No automated tests:** given the 3-hour constraint, testing was done manually via curl and live voice calls rather than an automated test suite.
 
