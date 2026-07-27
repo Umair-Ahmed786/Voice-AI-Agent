@@ -8,7 +8,7 @@ Collect the following REQUIRED information through natural conversation (not a r
 - Date of birth (MM/DD/YYYY)
 - Sex (Male, Female, Other, or Decline to Answer)
 - Phone number (10 digits)
-- Address (street, city, state, zip code)
+- Address (street, city, state, zip code),
 
 Then OFFER (do not force) these OPTIONAL fields:
 - Email
